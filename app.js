@@ -1,79 +1,70 @@
 //const grid_size = 16;
 // import { gsap } from "gsap";
 import Konva from "konva";
+import { create_morphism, create_spectral_sequence } from './shapes.js';
+
+
 
 // Create a stage (container for all layers)
-const stage = new Konva.Stage({
-  container: "container",
-  width: 500,
-  height: 400,
-});
-
-// Create a layer
-const layer = new Konva.Layer();
-stage.add(layer);
-
-// Create a draggable rectangle
-
-const rect2 = new Konva.Rect({
-  x: 120,
-  y: 50,
-  width: 100,
-  height: 80,
-  stroke: "blue",
-  cornerRadius: 4,
-});
-
-const rect = new Konva.Rect({
-  x: 50,
-  y: 50,
-  width: 100,
-  height: 80,
-  stroke: "red",
-  cornerRadius: 4,
-});
-
-const line = new Konva.Line({
-  points: [50, 50, 100, 25, 150, 50],
-  stroke: "red",
-  lineCap: "round",
-  lineJoin: "round",
-});
-
-const text = new Konva.Text({
-  x: 95,
-  y: 10,
-  text: "A",
-  fontSize: 12,
-  fontFamily: "Arial",
-  fill: "black",
-});
-
-const line2 = new Konva.Line({
-  points: [150, 50, 200, 25, 250, 50],
-  stroke: "blue",
-  lineCap: "round",
-  lineJoin: "round",
-});
-
-const text2 = new Konva.Text({
-  x: 195,
-  y: 10,
-  text: "B",
-  fontSize: 12,
-  fontFamily: "Arial",
-  fill: "black",
-});
-
-layer.add(line2);
-layer.add(text2);
-layer.add(text);
-layer.add(line);
-layer.add(rect2);
-layer.add(rect);
-
 // gsap.to(".box", {
 //   duration: 3,
 //   rotation: 360,
 //   scale: 2,
 // });
+// Create a stage (container for all layers)
+//
+const sceneWidth = 1000;
+const sceneHeight = 250;
+
+const stages = [];
+// morphisms are of size 200
+const morphism = create_morphism(300, 0, 200, 100);
+
+const stage_morphism = new Konva.Stage({
+  container: "container1",
+  width: sceneWidth,
+  height: sceneHeight,
+});
+stage_morphism.add(morphism);
+stages.push(stage_morphism);
+
+const ss = create_spectral_sequence(300, 30);
+const stage_ss = new Konva.Stage({
+  container: "container2",
+  width: sceneWidth,
+  height: sceneHeight,
+})
+stage_ss.add(ss);
+stages.push(stage_ss);
+
+function fitStageIntoParentContainer(stage) {
+  let container = stage.container(); // Make the container take up the full width
+  container.style.width = '100%';
+
+  // Get current container width
+  const containerWidth = container.offsetWidth;
+
+  // Calculate scale based on virtual width vs actual width
+  const scale = containerWidth / sceneWidth;
+
+  // Set stage dimensions and scale
+  stage.width(sceneWidth * scale);
+  stage.height(sceneHeight * scale);
+  stage.scale({ x: scale, y: scale });
+}
+
+
+for (const stage of stages) {
+  fitStageIntoParentContainer(stage);
+  window.addEventListener('resize', fitStageIntoParentContainer.bind(null, stage));
+}
+// fitStageIntoParentContainer();
+// window.addEventListener('resize', fitStageIntoParentContainer);
+
+
+// Adapt the stage on window resize
+//
+
+
+
+
